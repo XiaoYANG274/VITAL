@@ -10,6 +10,7 @@ experiment:
   name: ${data.name}
 factorizephys:
   toolbox_root: ${oc.env:FACTORIZYPHYS_ROOT}
+  init_checkpoint: null
   use_fsam: true
   dropout: 0.1
   hr_hidden_dim: 256

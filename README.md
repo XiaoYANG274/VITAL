@@ -4,13 +4,11 @@ Research code for **Why Do VLMs Fail at Remote Physiological Measurement? Rethin
 
 VITAL is a research codebase for physiology-aware video-language models. It learns heart-rate generation from facial videos through FactorizePhys features, physiological tokens, and mixed video-QA replay, and includes a standalone target-domain evaluator.
 
-This initial review version is imported from the submitted Code and Data Supplement. Datasets and pretrained model weights are not included.
-
 > **License status:** this repository intentionally does not include a project license yet. Public availability does not grant permission to copy, modify, or redistribute the VITAL source. Third-party dependencies retain their own licenses.
 
 ## Training pipeline
 
-1. **FactorizePhys:** source-domain waveform and HR training.
+1. **FactorizePhys:** initialize from a source-domain PPG-prediction checkpoint, then jointly fine-tune the encoder and a new HR regression head to predict scalar HR values while retaining waveform supervision.
 2. **Projector pretraining:** frozen FactorizePhys features are mapped to the selected VLM hidden size.
 3. **Stage 1:** physiology-only LoRA alignment; native VLM video tokens are disabled.
 4. **Stage 2:** one ActivityNet-QA batch and one source-domain rPPG batch are mixed at every step.
@@ -71,12 +69,22 @@ ActivityNet manifests are JSONL files at `manifests/train.jsonl` and `manifests/
 
 Target samples and labels are never loaded by a trainer. FactorizePhys, projector, and Stage 1 use fixed schedules. Stage 2 may select `best_activitynet` using only ActivityNet-QA validation accuracy.
 
+## FactorizePhys initialization
+
+We recommend starting from FactorizePhys weights pretrained to predict PPG waveforms, then continuing training with an HR regression head so that the model can directly output a scalar HR estimate. Both waveform pretraining and subsequent HR adaptation should use only the source domains of the current split, excluding the held-out target domain.
+
+Set `factorizephys.init_checkpoint` to the PPG model checkpoint. The training script loads these weights into FactorizePhys before creating a new HR head and jointly optimizing the encoder and head. The current HR head maps the predicted waveform to HR; training retains the waveform loss alongside HR supervision.
+
+Use a checkpoint with the same FactorizePhys architecture and settings, including `factorizephys.use_fsam` and the frame count. Loading is strict so incompatible weights are reported. Raw state dictionaries and checkpoints containing `state_dict` or `model_state_dict` are supported, including `module.`-prefixed keys. If `init_checkpoint` is omitted or set to `null`, training starts from scratch.
+
 ## Run one complete split
 
 Use the same `data` and `model` override in projector pretraining, Stage 1, Stage 2, and evaluation because the projector dimension depends on the VLM.
 
 ```bash
-accelerate launch --num_processes 2 scripts/train_factorizephys.py data=target_pure
+accelerate launch --num_processes 2 scripts/train_factorizephys.py \
+  data=target_pure \
+  factorizephys.init_checkpoint=/path/to/source_only_ppg_checkpoint.pth
 
 accelerate launch --num_processes 2 scripts/pretrain_projector.py \
   data=target_pure model=qwen3_vl_4b

@@ -13,7 +13,7 @@ from tqdm import tqdm
 from transformers import set_seed
 
 from vital.data import BalancedDomainSampler, MultiSourceRPPGDataset, collate_phys_batch
-from vital.models import load_factorizephys
+from vital.models import load_encoder_weights, load_factorizephys
 
 
 class WaveformHRHead(nn.Module):
@@ -91,6 +91,11 @@ class FactorizePhysTrainer:
             dropout=float(cfg.factorizephys.dropout),
             device=self.device,
         )
+        init_checkpoint = getattr(cfg.factorizephys, "init_checkpoint", None)
+        if init_checkpoint:
+            checkpoint_path = Path(init_checkpoint).expanduser()
+            load_encoder_weights(encoder, str(checkpoint_path), map_location="cpu", strict=True)
+            self.accelerator.print(f"Initialized FactorizePhys from PPG checkpoint: {checkpoint_path}")
         hr_head = WaveformHRHead(
             int(cfg.data.max_frames),
             hidden_dim=int(cfg.factorizephys.hr_hidden_dim),

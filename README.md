@@ -8,8 +8,8 @@ VITAL is a research codebase for physiology-aware video-language models. It lear
 
 ## Training pipeline
 
-1. **FactorizePhys:** initialize from a source-domain PPG-prediction checkpoint, then jointly fine-tune the encoder and a new HR regression head to predict scalar HR values while retaining waveform supervision.
-2. **Projector pretraining:** frozen FactorizePhys features are mapped to the selected VLM hidden size.
+1. **PhysEncoder preparation (FactorizePhys):** initialize from a source-domain PPG-prediction checkpoint, then jointly fine-tune the encoder and a new HR regression head. **Train an rPPG model that directly predicts scalar HR before proceeding to VITAL alignment.** Waveform supervision is retained during this step.
+2. **Projector pretraining:** freeze the encoder from this HR-trained rPPG model and map its features to the selected VLM hidden size.
 3. **Stage 1:** physiology-only LoRA alignment; native VLM video tokens are disabled.
 4. **Stage 2:** one ActivityNet-QA batch and one source-domain rPPG batch are mixed at every step.
 5. **Target evaluation:** the held-out domain is loaded only by the standalone evaluator.
@@ -69,11 +69,15 @@ ActivityNet manifests are JSONL files at `manifests/train.jsonl` and `manifests/
 
 Target samples and labels are never loaded by a trainer. FactorizePhys, projector, and Stage 1 use fixed schedules. Stage 2 may select `best_activitynet` using only ActivityNet-QA validation accuracy.
 
-## FactorizePhys initialization
+## PhysEncoder preparation (FactorizePhys)
+
+> **Important: train and subsequently use an HR-capable rPPG model as the PhysEncoder.** For this workflow, the rPPG model must be trained to directly output scalar HR values and support standalone HR evaluation before projector and VLM alignment. A PPG-only checkpoint serves as initialization; complete HR-supervised adaptation and use the resulting encoder in all subsequent stages. Verify HR prediction capability using source-domain validation data, without using the held-out target for model selection.
 
 We recommend starting from FactorizePhys weights pretrained to predict PPG waveforms, then continuing training with an HR regression head so that the model can directly output a scalar HR estimate. Both waveform pretraining and subsequent HR adaptation should use only the source domains of the current split, excluding the held-out target domain.
 
 Set `factorizephys.init_checkpoint` to the PPG model checkpoint. The training script loads these weights into FactorizePhys before creating a new HR head and jointly optimizing the encoder and head. The current HR head maps the predicted waveform to HR; training retains the waveform loss alongside HR supervision.
+
+After training, retain `factorizephys/final/encoder.pt` and `hr_head.pt` from the same run for standalone HR evaluation. Projector pretraining, Stage 1, and Stage 2 use this HR-trained `encoder.pt` to extract physiological features. They do not use the original PPG initialization checkpoint in its place.
 
 Use a checkpoint with the same FactorizePhys architecture and settings, including `factorizephys.use_fsam` and the frame count. Loading is strict so incompatible weights are reported. Raw state dictionaries and checkpoints containing `state_dict` or `model_state_dict` are supported, including `module.`-prefixed keys. If `init_checkpoint` is omitted or set to `null`, training starts from scratch.
 

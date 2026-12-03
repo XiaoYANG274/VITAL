@@ -1,0 +1,28 @@
+defaults:
+  - data: target_pure
+  - model: qwen3_vl_4b
+  - losses: vital
+  - train: stage2
+  - _self_
+
+seed: 42
+paths:
+  output_root: ${oc.env:VITAL_OUTPUT_ROOT,outputs}
+experiment:
+  name: ${data.name}
+factorizephys:
+  toolbox_root: ${oc.env:FACTORIZYPHYS_ROOT}
+  use_fsam: true
+  dropout: 0.1
+  hr_hidden_dim: 256
+  hr_weight: 0.01
+
+data:
+  activitynet:
+    train_manifest: ${oc.env:ACTIVITYNET_QA_ROOT}/manifests/train.jsonl
+    val_manifest: ${oc.env:ACTIVITYNET_QA_ROOT}/manifests/val.jsonl
+    video_frames: 8
+stage2:
+  qa_weight: 0.5
+  rppg_weight: 0.5
+  qa_eval_max_new_tokens: 24

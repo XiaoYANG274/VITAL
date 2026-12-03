@@ -1,0 +1,13 @@
+epochs: 3
+qa_batch_size: 1
+rppg_batch_size: 4
+eval_batch_size: 2
+grad_accum: 4
+num_workers: 4
+lr: 1.0e-5
+weight_decay: 0.01
+warmup_ratio: 0.1
+max_grad_norm: 1.0
+log_every_steps: 20
+mixed_precision: bf16
+gradient_checkpointing: true

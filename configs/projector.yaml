@@ -1,0 +1,17 @@
+defaults:
+  - data: target_pure
+  - model: qwen3_vl_4b
+  - train: projector
+  - _self_
+
+seed: 42
+paths:
+  output_root: ${oc.env:VITAL_OUTPUT_ROOT,outputs}
+experiment:
+  name: ${data.name}
+factorizephys:
+  toolbox_root: ${oc.env:FACTORIZYPHYS_ROOT}
+  use_fsam: true
+  dropout: 0.1
+  hr_hidden_dim: 256
+  hr_weight: 0.01

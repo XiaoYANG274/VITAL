@@ -1,0 +1,21 @@
+family: llava_next_video
+path: llava-hf/LLaVA-NeXT-Video-7B-hf
+llm_dim: auto
+phys_token: "<|phys_pad|>"
+num_phys_tokens: 20
+prompt: |-
+  This is a 5.3-second facial video (160 frames at 30 fps).
+  Additional physiological embeddings are provided after the video.
+  Task: Estimate the person's heart rate in BPM.
+  Output: Return only one number (the heart rate value), no units, no other text.
+qa_prompt: |-
+  Additional physiological embeddings are provided after the video.
+  Question: {question}
+  Output: Return only a short answer, no explanation.
+projector:
+  spatial_size: 4
+  hidden_dim: 1024
+lora:
+  rank: 8
+  dropout: 0.05
+  train_vision: false

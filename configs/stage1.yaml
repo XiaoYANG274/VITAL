@@ -1,0 +1,18 @@
+defaults:
+  - data: target_pure
+  - model: qwen3_vl_4b
+  - losses: vital
+  - train: stage1
+  - _self_
+
+seed: 42
+paths:
+  output_root: ${oc.env:VITAL_OUTPUT_ROOT,outputs}
+experiment:
+  name: ${data.name}
+factorizephys:
+  toolbox_root: ${oc.env:FACTORIZYPHYS_ROOT}
+  use_fsam: true
+  dropout: 0.1
+  hr_hidden_dim: 256
+  hr_weight: 0.01

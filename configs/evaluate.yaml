@@ -1,0 +1,24 @@
+defaults:
+  - data: target_pure
+  - model: qwen3_vl_4b
+  - _self_
+
+seed: 42
+paths:
+  output_root: ${oc.env:VITAL_OUTPUT_ROOT,outputs}
+experiment:
+  name: ${data.name}
+factorizephys:
+  toolbox_root: ${oc.env:FACTORIZYPHYS_ROOT}
+  use_fsam: true
+  dropout: 0.1
+  hr_hidden_dim: 256
+  hr_weight: 0.01
+
+eval:
+  stage: stage2
+  stage2_checkpoint: final
+  batch_size: 1
+  num_workers: 4
+  max_new_tokens: 16
+  mixed_precision: bf16

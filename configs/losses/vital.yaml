@@ -1,0 +1,14 @@
+text_ce:
+  weight: 1.0
+l_aux:
+  weight: 0.1
+l_pv:
+  weight: 0.5
+l_ord:
+  weight: 0.1
+  temperature: 1.0
+  tie_margin: 3.0
+  gap_scale: 15.0
+  offsets: [1, 2, 4, 8]
+  require_same_span_shape: true
+  reduction: mean

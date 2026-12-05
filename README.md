@@ -2,6 +2,8 @@
 
 Research code for **Why Do VLMs Fail at Remote Physiological Measurement? Rethinking with Physiological Grounding and Numerical Alignment** (AAAI 2027).
 
+**Paper and supplementary material:** The arXiv version of our paper and its supplementary material are available at [arXiv:2610.19052](https://arxiv.org/abs/2610.19052).
+
 VITAL is a research codebase for physiology-aware video-language models. It learns heart-rate generation from facial videos through FactorizePhys features, physiological tokens, and mixed video-QA replay, and includes a standalone target-domain evaluator.
 
 > **License status:** this repository intentionally does not include a project license yet. Public availability does not grant permission to copy, modify, or redistribute the VITAL source. Third-party dependencies retain their own licenses.
